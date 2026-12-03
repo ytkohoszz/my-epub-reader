@@ -1,4 +1,4 @@
-import { App, TFile } from "obsidian";
+import { App, FileView, TFile } from "obsidian";
 import { toNavigationCfi } from "./navigation";
 import { NavItem } from "epubjs";
 import { getTodayISO } from "./modals";
@@ -230,8 +230,7 @@ export function accrueActiveReadingTime(view: EpubView, now = Date.now()) {
     view.lastReadingTickAt = now;
     return;
   }
-  const activeLeafView = view.app.workspace.activeLeaf?.view;
-  if (activeLeafView !== view) {
+  if (view.app.workspace.getActiveViewOfType(FileView) !== view) {
     view.lastReadingTickAt = now;
     return;
   }

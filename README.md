@@ -1,17 +1,14 @@
-# Obsidian Sample Plugin
+# My EPUB reader
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+Obsidian plugin for reading `.epub` files: page numbers and progress, appearance settings, saving words and quotes to notes, syncing progress to a book note.
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+## Network use and privacy
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+- **Translation.** When you use quick translate or add a word, the selected text is sent to Google Translate endpoints (`translate.googleapis.com`, `translate.google.com`, `clients5.google.com`) and, as a fallback, to MyMemory (`api.mymemory.translated.net`). Nothing else is sent. Results are cached locally in the plugin folder.
+- **Local files.** Reading progress and page-number caches are stored in the plugin folder; a daily reading log is stored in `_system/reading-log.json` in the vault.
+- No telemetry, no other network requests.
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+## Development
 
 ## First time developing plugins?
 

@@ -120,11 +120,11 @@ class AppearanceModal extends Modal {
     contentEl.empty();
     contentEl.addClass("my-epub-modal", "my-epub-appear-modal");
 
-    const ver = this.view.plugin.manifest?.version || "0.2.10";
+    const ver = this.view.plugin.manifest?.version || "";
     const head = contentEl.createDiv("my-epub-word-head");
     head.createSpan({
       cls: "my-epub-word-title",
-      text: `🔤 Вид и настройки чтения (${ver})`,
+      text: ver ? `🔤 Вид и настройки чтения (${ver})` : "🔤 Вид и настройки чтения",
     });
 
     const s = this.view.plugin.settings;
@@ -524,7 +524,7 @@ private workspaceEventsRegistered = false;
         this.plugin.syncGlobalBodyClasses();
         this.recordReadingActivity();
         // При переключении с читалки на вкладку дашборда сразу сбрасываем прогресс в YAML
-        if (this.app.workspace.activeLeaf?.view !== this) {
+        if (this.app.workspace.getActiveViewOfType(FileView) !== this) {
           void this.flushYamlProgress();
         }
       })
@@ -1593,11 +1593,14 @@ updateThemeBtnText() {
       : isNight
         ? "#121316"
         : computed.getPropertyValue("--background-primary").trim() || "#1e1e1e";
-    const fg = isSepia
+    const fgRaw = isSepia
       ? "#3b2f2f"
       : isNight
         ? "#c9ccd1"
         : computed.getPropertyValue("--text-normal").trim() || "#dcddde";
+    const fg = fgRaw;
+    // Суффикс альфа-канала валиден только для #rrggbb; иначе рамка таблиц теряется
+    const tableBorder = /^#[0-9a-f]{6}$/i.test(fgRaw) ? `${fgRaw}44` : fgRaw;
     const link = isSepia
       ? "#8b4513"
       : isNight
@@ -1667,7 +1670,7 @@ updateThemeBtnText() {
       },
       "th, td": {
         "padding": "4px 6px !important",
-        "border": `1px solid ${fg}44 !important`,
+        "border": `1px solid ${tableBorder} !important`,
         "overflow-wrap": "break-word !important",
       },
       "a, a:link, a:visited": {

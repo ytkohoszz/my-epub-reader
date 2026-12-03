@@ -146,6 +146,15 @@ export function migrateSettings(raw: unknown): Settings {
   if (!s.progress || typeof s.progress !== "object") s.progress = {};
   if (!s.progressUpdatedAt || typeof s.progressUpdatedAt !== "object") s.progressUpdatedAt = {};
   if (typeof s.fontSize !== "number" || isNaN(s.fontSize)) s.fontSize = DEFAULTS.fontSize;
+  s.fontSize = Math.max(60, Math.min(250, s.fontSize));
+  if (!s.fontFamily || !(s.fontFamily in FONT_MAP)) s.fontFamily = DEFAULTS.fontFamily;
+  if (typeof s.lineHeight !== "number" || !Number.isFinite(s.lineHeight) || s.lineHeight < 1 || s.lineHeight > 3) {
+    s.lineHeight = DEFAULTS.lineHeight;
+  }
+  if (typeof s.desktopWidthPct !== "number" || !Number.isFinite(s.desktopWidthPct)) {
+    s.desktopWidthPct = DEFAULTS.desktopWidthPct;
+  }
+  s.desktopWidthPct = Math.max(50, Math.min(100, s.desktopWidthPct ?? 85));
   if (!s.bookmarks || typeof s.bookmarks !== "object") s.bookmarks = {};
   if (!s.booksFolder || typeof s.booksFolder !== "string") s.booksFolder = DEFAULTS.booksFolder;
   if (!s.diaryFolder || typeof s.diaryFolder !== "string") s.diaryFolder = DEFAULTS.diaryFolder;
