@@ -103,6 +103,7 @@ locationsCache?: Record<string, LegacyLocationCacheEntry>;
   wordsFilePath?: string;
   quotesFilePath?: string;
   autoSpeakOnTranslate?: boolean;
+  autoNormalizeWord?: boolean;
 }
 
 export const DEFAULTS: Settings = {
@@ -125,6 +126,7 @@ booksFolder: "Знания/Книги",
   wordsFilePath: "Words Cards",
   quotesFilePath: "Знания/Цитаты из книг.md",
   autoSpeakOnTranslate: false,
+  autoNormalizeWord: true,
 };
 
 export const FONT_MAP: Record<FontFamily, string> = {
@@ -170,6 +172,7 @@ export function migrateSettings(raw: unknown): Settings {
   }
 if (s.barPosition !== "bottom" && s.barPosition !== "top") s.barPosition = "bottom";
   if (typeof s.autoSpeakOnTranslate !== "boolean") s.autoSpeakOnTranslate = false;
+  if (typeof s.autoNormalizeWord !== "boolean") s.autoNormalizeWord = true;
   return s;
 }
 
@@ -315,6 +318,18 @@ new Setting(containerEl)
           .setValue(Boolean(this.plugin.settings.autoSpeakOnTranslate))
           .onChange((val) => {
             this.plugin.settings.autoSpeakOnTranslate = val;
+            this.plugin.requestSaveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Авто-нормализация слов")
+      .setDesc("Автоматически приводить выделенное английское слово к начальной форме через my-sr-trainer перед переводом")
+      .addToggle((toggle) =>
+        toggle
+          .setValue(this.plugin.settings.autoNormalizeWord !== false)
+          .onChange((val) => {
+            this.plugin.settings.autoNormalizeWord = val;
             this.plugin.requestSaveSettings();
           })
       );

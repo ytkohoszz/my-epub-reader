@@ -604,6 +604,26 @@ function isQuoteInSelectedBook(q: ExistingQuoteRecord, book: BookNoteInfo | null
   return q.bookTitleNorm !== "" && q.bookTitleNorm === normStr(book.title);
 }
 
+interface SrTrainerLemmatizeResult {
+  original: string;
+  normalized: string;
+  changed: boolean;
+  isPhrase: boolean;
+}
+
+interface SrTrainerPluginApi {
+  lemmatizeEnglish?: (rawInput: string) => Promise<SrTrainerLemmatizeResult>;
+}
+
+function getSrTrainerPlugin(app: App): SrTrainerPluginApi | null {
+  const plugins = (
+    app as unknown as {
+      plugins?: { plugins?: Record<string, SrTrainerPluginApi> };
+    }
+  ).plugins?.plugins;
+  return plugins?.["my-sr-trainer"] ?? null;
+}
+
 function safeCloseModal(modal: Modal) {
   try {
     (modal as unknown as { shouldRestoreSelection?: boolean }).shouldRestoreSelection = false;
@@ -1082,6 +1102,14 @@ export class AddWordModal extends Modal {
       text: "🌐 Перевести",
     });
 
+    const normHint = contentEl.createDiv({
+      cls: "my-epub-norm-hint",
+      attr: {
+        style:
+          "display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--text-muted);margin:-2px 2px 2px;",
+      },
+    });
+
     const ruInput = contentEl.createEl("input", {
       cls: "my-epub-input-ru",
       type: "text",
@@ -1182,6 +1210,9 @@ export class AddWordModal extends Modal {
       }
     };
 
+    let translateSeq = 0;
+    let userEditedEn = false;
+
     const doTranslate = async () => {
       const en = enInput.value.trim();
       if (!en) {
@@ -1189,12 +1220,12 @@ export class AddWordModal extends Modal {
         enInput.focus();
         return;
       }
-      if (trBtn.disabled) return;
+      const mySeq = ++translateSeq;
       trBtn.disabled = true;
       trBtn.setText("⏳...");
       try {
         const groups = await fetchTranslations(en);
-        if (!this.modalEl.isConnected || enInput.value.trim() !== en) return;
+        if (!this.modalEl.isConnected || mySeq !== translateSeq || enInput.value.trim() !== en) return;
         if (!groups.length) {
           new Notice("Переводов не найдено — впиши вручную.");
           this.translatedGroups = [];
@@ -1211,14 +1242,44 @@ export class AddWordModal extends Modal {
         }
         renderVariants(groups);
       } catch (e: unknown) {
+        if (!this.modalEl.isConnected || mySeq !== translateSeq) return;
         new Notice("Не удалось получить перевод: " + getErrorMessage(e) + ". Впиши вручную.");
       } finally {
-        trBtn.disabled = false;
-        trBtn.setText("🌐 Перевести");
+        if (this.modalEl.isConnected && mySeq === translateSeq) {
+          trBtn.disabled = false;
+          trBtn.setText("🌐 Перевести");
+        }
       }
     };
 
+    const showNormHint = (originalWord: string) => {
+      normHint.empty();
+      normHint.style.display = "flex";
+      normHint.createSpan({ text: `Приведено из «${originalWord}»` });
+      const revertBtn = normHint.createEl("button", {
+        text: "Вернуть исходное",
+        attr: {
+          type: "button",
+          style:
+            "appearance:none;border:none;background:transparent;padding:0;margin:0;color:var(--text-accent);font-size:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px;",
+        },
+      });
+      revertBtn.onclick = () => {
+        userEditedEn = true;
+        enInput.value = originalWord;
+        normHint.style.display = "none";
+        resetPending();
+        this.translatedGroups = [];
+        this.selectedVariants = [];
+        renderVariants([]);
+        checkDuplicatesLive();
+        void doTranslate();
+      };
+    };
+
     enInput.oninput = () => {
+      userEditedEn = true;
+      normHint.style.display = "none";
       resetPending();
       this.translatedGroups = [];
       this.selectedVariants = [];
@@ -1319,14 +1380,46 @@ export class AddWordModal extends Modal {
       }
     };
 
-if (this.initialWord) {
+const startInitialLookup = async () => {
+      if (!this.initialWord) {
+        window.setTimeout(() => enInput.focus(), 40);
+        return;
+      }
+
+      let activeWord = this.initialWord;
+      const shouldAutoNormalize = this.plugin.settings.autoNormalizeWord !== false;
+      const srPlugin = shouldAutoNormalize ? getSrTrainerPlugin(this.app) : null;
+
+      if (srPlugin && typeof srPlugin.lemmatizeEnglish === "function") {
+        trBtn.disabled = true;
+        trBtn.setText("⏳...");
+        try {
+          const res = await srPlugin.lemmatizeEnglish(this.initialWord);
+          if (!this.modalEl.isConnected || userEditedEn) return;
+          if (res.changed && res.normalized.trim()) {
+            activeWord = res.normalized.trim();
+            enInput.value = activeWord;
+            checkDuplicatesLive();
+            showNormHint(res.original);
+          }
+        } catch {
+          // Если сервис словаря недоступен — оставляем исходную форму
+        } finally {
+          if (this.modalEl.isConnected && translateSeq === 0) {
+            trBtn.disabled = false;
+            trBtn.setText("🌐 Перевести");
+          }
+        }
+      }
+
+      if (!this.modalEl.isConnected || userEditedEn) return;
       if (this.plugin.settings.autoSpeakOnTranslate) {
-        speakEnglishText(this.initialWord);
+        speakEnglishText(activeWord);
       }
       void doTranslate();
-    } else {
-      window.setTimeout(() => enInput.focus(), 40);
-    }
+    };
+
+    void startInitialLookup();
   }
 
   resolveWordsFile(): TFile | null {
