@@ -61,6 +61,32 @@ export function syncSelectionFromAllIframes(view: EpubView, cfiOverride?: string
   }
 }
 
+function extractSelectionContext(
+  selObj: Selection | null | undefined,
+  selectedText: string
+): string {
+  if (!selObj || selObj.rangeCount === 0) return "";
+  try {
+    const range = selObj.getRangeAt(0);
+    let node: Node | null = range.commonAncestorContainer;
+    if (node && node.nodeType === 3) {
+      node = node.parentNode;
+    }
+    const elem = node && node.nodeType === 1 ? (node as Element) : null;
+    const blockEl = elem?.closest?.("p, li, blockquote, dd, td, h1, h2, h3, h4") || elem;
+    const rawBlock = (blockEl?.textContent || "").replace(/\s+/g, " ").trim();
+    if (!rawBlock || rawBlock.length <= selectedText.length + 5) return "";
+    if (rawBlock.length <= 600) return rawBlock;
+    const idx = rawBlock.indexOf(selectedText);
+    if (idx === -1) return rawBlock.slice(0, 600);
+    const start = Math.max(0, idx - 200);
+    const end = Math.min(rawBlock.length, idx + selectedText.length + 200);
+    return rawBlock.slice(start, end).trim();
+  } catch {
+    return "";
+  }
+}
+
 export function saveCapturedText(
   view: EpubView,
   raw: string,
@@ -82,6 +108,10 @@ export function saveCapturedText(
   view.recordReadingActivity();
   view.capturedWord = cleanedWord;
   view.capturedQuote = cleanedQuote;
+  const ctxText = extractSelectionContext(selObj, cleanedQuote || cleanedWord);
+  if (ctxText || !isSameSelection) {
+    view.capturedContext = ctxText;
+  }
   view.lastSelectionAt = Date.now();
   view.capturedCfi = prevRangeCfi ?? view.stableCfi;
 

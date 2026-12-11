@@ -480,6 +480,7 @@ private workspaceEventsRegistered = false;
 
   capturedWord = "";
   capturedQuote = "";
+  capturedContext = "";
   capturedCfi: string | null = null;
   lastSelectionAt = 0;
   linkedBookNote: BookNoteInfo | null = null;
@@ -641,6 +642,7 @@ if (Platform.isMobile) {
     this.unsavedReadingSeconds = 0;
     this.capturedWord = "";
     this.capturedQuote = "";
+    this.capturedContext = "";
     this.capturedCfi = null;
     this.userHasNavigated = false;
     this.progressPersistenceBlocked = false;
@@ -1153,6 +1155,7 @@ clearCapturedSelection() {
     this.lastPolledMobileSel = "";
     this.capturedWord = "";
     this.capturedQuote = "";
+    this.capturedContext = "";
     this.capturedCfi = null;
     this.hideSelectionFloatingBar();
     this.updateSelectionButtonsState();
@@ -1285,19 +1288,26 @@ async openLinkedBookNote() {
     if (!this.file) return;
     syncSelectionFromAllIframes(this);
 
-    const textToLookup = this.capturedWord || this.capturedQuote;
+    const textToLookup = this.capturedQuote || this.capturedWord;
+    const contextToUse = this.capturedContext;
     const cfiToSave = this.capturedCfi || this.stableCfi;
     this.clearCapturedSelection();
 
     new QuickTranslateModal(
       this.app,
+      this.plugin,
       textToLookup,
       (chosenWord) => {
         this.capturedWord = chosenWord;
         this.capturedCfi = cfiToSave;
         this.openWordFlowWithExplicitWord(chosenWord, cfiToSave);
       },
-      Boolean(this.plugin.settings.autoSpeakOnTranslate)
+      Boolean(this.plugin.settings.autoSpeakOnTranslate),
+      {
+        bookTitle: this.linkedBookNote?.title || this.bookTitleMeta,
+        bookAuthor: this.linkedBookNote?.author || this.bookAuthorMeta,
+        surroundingContext: contextToUse,
+      }
     ).open();
   }
 

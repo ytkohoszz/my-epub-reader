@@ -1,14 +1,15 @@
-import { App, MarkdownView, Modal, Notice, TFile } from "obsidian";
+import { App, MarkdownView, Modal, Notice, TFile, setIcon } from "obsidian";
+import type MyEpubPlugin from "./main";
 import { globalObsidianApp } from "./navigation";
 import { EpubRenditionExtended, getErrorMessage } from "./settings";
 import { Rendition } from "epubjs";
 import {
   BookNoteInfo,
   EXAMPLE_SEP,
-  TranslationGroup,
+  QuickTranslateContext,
   configureTranslationCache,
   extractLinkTarget,
-  fetchTranslations,
+  fetchQuickTranslation,
   normStr,
   speakEnglishText,
 } from "./modals";
@@ -467,24 +468,59 @@ export function applyHighlightsToRendition(
   }
 }
 
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  const clean = String(text ?? "").trim();
+  if (!clean) return false;
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      await navigator.clipboard.writeText(clean);
+      return true;
+    }
+  } catch {
+    // Фолбэк для iPadOS / iOS WKWebView
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = clean;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, clean.length);
+    const ok = document.execCommand("copy");
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
 // --- Быстрый перевод на лету без сохранения в словарь ---
 export class QuickTranslateModal extends Modal {
+  plugin: MyEpubPlugin;
   textToTranslate: string;
   autoSpeak: boolean;
+  translateContext?: QuickTranslateContext;
   onSaveToVocab: (word: string) => void;
 
   constructor(
     app: App,
+    plugin: MyEpubPlugin,
     textToTranslate: string,
     onSaveToVocab: (word: string) => void,
-    autoSpeak = false
+    autoSpeak = false,
+    translateContext?: QuickTranslateContext
   ) {
     super(app);
     (this as unknown as { shouldRestoreSelection?: boolean }).shouldRestoreSelection = false;
+    this.plugin = plugin;
     this.textToTranslate = textToTranslate;
     this.onSaveToVocab = onSaveToVocab;
     this.autoSpeak = autoSpeak;
-    configureTranslationCache(app);
+    this.translateContext = translateContext;
+    configureTranslationCache(app, plugin.manifest?.dir);
   }
 
   safeClose() {
@@ -503,37 +539,76 @@ export class QuickTranslateModal extends Modal {
     contentEl.addClass("my-epub-modal");
 
     const head = contentEl.createDiv("my-epub-word-head");
-    head.createSpan({ cls: "my-epub-word-title", text: "🌐 Быстрый перевод" });
+    const titleWrap = head.createDiv("my-epub-quick-title-wrap");
+    const titleIcon = titleWrap.createSpan("my-epub-quick-title-icon");
+    setIcon(titleIcon, "languages");
+    titleWrap.createSpan({ cls: "my-epub-word-title", text: "Быстрый перевод" });
 
-    const topRow = contentEl.createDiv("my-epub-modal-row");
-    const input = topRow.createEl("input", {
-      cls: "my-epub-input-en",
-      type: "text",
-      value: this.textToTranslate,
-      placeholder: "Слово или фраза на английском…",
-    });
+    const sourceBadge = head.createSpan({ cls: "my-epub-quick-badge" });
+    sourceBadge.style.display = "none";
 
-const speakBtn = topRow.createEl("button", {
-      cls: "my-epub-modal-btn",
-      text: "🔊",
-      attr: { title: "Озвучить", "aria-label": "Озвучить" },
+    const input = contentEl.createEl("textarea", {
+      cls: "my-epub-quick-input",
+      attr: {
+        rows: "2",
+        placeholder: "Слово, фраза или предложение на английском…",
+      },
     });
+    input.value = this.textToTranslate;
+
+    const autoResizeInput = () => {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(150, Math.max(44, input.scrollHeight))}px`;
+    };
+    input.oninput = autoResizeInput;
+
+    const actionRow = contentEl.createDiv("my-epub-modal-row");
+    const speakBtn = actionRow.createEl("button", {
+      cls: "my-epub-modal-btn my-epub-quick-icon-btn",
+      attr: { type: "button", title: "Озвучить", "aria-label": "Озвучить" },
+    });
+    setIcon(speakBtn, "volume-2");
     speakBtn.onclick = () => speakEnglishText(input.value);
 
-    const trBtn = topRow.createEl("button", {
+    const retryBtn = actionRow.createEl("button", {
+      cls: "my-epub-modal-btn my-epub-quick-icon-btn",
+      attr: {
+        type: "button",
+        title: "Перевести заново без кэша",
+        "aria-label": "Перевести заново без кэша",
+      },
+    });
+    setIcon(retryBtn, "refresh-cw");
+
+    const trBtn = actionRow.createEl("button", {
       cls: "my-epub-modal-btn",
       text: "Перевести",
+      attr: { type: "button" },
     });
 
-    const resultBox = contentEl.createDiv("my-epub-variants-box");
+    const resultBox = contentEl.createDiv("my-epub-variants-box my-epub-quick-result-box");
     resultBox.setText(
-      this.textToTranslate.trim() ? "⏳ Перевожу…" : "Введи слово или фразу и нажми «Перевести»."
+      this.textToTranslate.trim() ? "Перевожу…" : "Введи текст и нажми «Перевести»."
     );
 
-    const footer = contentEl.createDiv("my-epub-modal-row-end");
+    const metaHint = contentEl.createDiv("my-epub-quick-meta");
+    metaHint.style.display = "none";
+
+    const footer = contentEl.createDiv("my-epub-quick-footer");
+
+    const copyBtn = footer.createEl("button", {
+      cls: "my-epub-modal-btn my-epub-quick-copy-btn",
+      attr: { type: "button", "aria-label": "Скопировать перевод" },
+    });
+    const copyIconEl = copyBtn.createSpan("my-epub-btn-icon");
+    const copyLabelEl = copyBtn.createSpan({ text: "Копировать" });
+    setIcon(copyIconEl, "copy");
+    copyBtn.disabled = true;
+
     const toVocabBtn = footer.createEl("button", {
       cls: "mod-cta my-epub-modal-btn",
-      text: "+ Открыть в форме словаря",
+      text: "+ В словарь",
+      attr: { type: "button" },
     });
     toVocabBtn.onclick = () => {
       const currentVal = input.value.trim() || this.textToTranslate;
@@ -541,54 +616,128 @@ const speakBtn = topRow.createEl("button", {
       this.onSaveToVocab(currentVal);
     };
 
+    let currentTranslationText = "";
+    let copyResetTimer: number | null = null;
     let requestSeq = 0;
     let closed = false;
+
     const origOnClose = this.onClose.bind(this);
     this.onClose = () => {
       closed = true;
+      if (copyResetTimer !== null) {
+        window.clearTimeout(copyResetTimer);
+        copyResetTimer = null;
+      }
       origOnClose();
     };
 
-    const runLookup = async () => {
+    copyBtn.onclick = async () => {
+      if (!currentTranslationText) return;
+      const ok = await copyTextToClipboard(currentTranslationText);
+      if (!ok) {
+        new Notice("Не удалось скопировать — выдели текст перевода вручную.");
+        return;
+      }
+      new Notice("Перевод скопирован");
+      setIcon(copyIconEl, "check");
+      copyLabelEl.setText("Скопировано");
+      copyBtn.addClass("is-copied");
+      if (copyResetTimer !== null) window.clearTimeout(copyResetTimer);
+      copyResetTimer = window.setTimeout(() => {
+        copyResetTimer = null;
+        if (closed) return;
+        setIcon(copyIconEl, "copy");
+        copyLabelEl.setText("Копировать");
+        copyBtn.removeClass("is-copied");
+      }, 1500);
+    };
+
+    const runLookup = async (forceRefresh = false) => {
       const q = input.value.trim();
       if (!q) return;
       const mySeq = ++requestSeq;
+      currentTranslationText = "";
+      copyBtn.disabled = true;
+      trBtn.disabled = true;
+      retryBtn.disabled = true;
+      metaHint.style.display = "none";
       resultBox.empty();
-      resultBox.setText("⏳ Перевожу…");
+      resultBox.createDiv({ cls: "my-epub-quick-loading", text: "Перевожу…" });
+
       try {
-        const groups: TranslationGroup[] = await fetchTranslations(q);
+        const s = this.plugin.settings;
+        const res = await fetchQuickTranslation(q, {
+          provider: s.quickTranslateProvider ?? "ai",
+          apiUrl: s.aiApiUrl,
+          apiKey: s.aiApiKey,
+          model: s.aiModel,
+          context: q === this.textToTranslate.trim() ? this.translateContext : {
+            bookTitle: this.translateContext?.bookTitle,
+            bookAuthor: this.translateContext?.bookAuthor,
+          },
+          forceRefresh,
+        });
         if (closed || mySeq !== requestSeq) return;
+
         resultBox.empty();
-        if (!groups.length) {
+        currentTranslationText = res.text.trim();
+        copyBtn.disabled = !currentTranslationText;
+
+        sourceBadge.style.display = "inline-flex";
+        sourceBadge.setText(res.provider === "ai" ? "ИИ" : "Google");
+
+        if (res.fallbackNote) {
+          metaHint.setText(res.fallbackNote);
+          metaHint.style.display = "block";
+        }
+
+        if (!res.groups.length || !currentTranslationText) {
           resultBox.setText("Перевод не найден.");
           return;
         }
-        for (const g of groups) {
-          const row = resultBox.createDiv("my-epub-variant-row");
-          row.createSpan({ cls: "my-epub-variant-pos", text: g.pos });
-          row.createSpan({
-            cls: "my-epub-quick-terms",
-            text: g.terms.join(" · "),
+
+        const firstGroup = res.groups[0];
+        if (res.groups.length === 1 && firstGroup && firstGroup.pos === "перевод") {
+          resultBox.createDiv({
+            cls: "my-epub-quick-text",
+            text: currentTranslationText,
           });
+        } else {
+          for (const g of res.groups) {
+            const row = resultBox.createDiv("my-epub-variant-row");
+            row.createSpan({ cls: "my-epub-variant-pos", text: g.pos });
+            row.createSpan({
+              cls: "my-epub-quick-terms",
+              text: g.terms.join(" · "),
+            });
+          }
         }
       } catch (e: unknown) {
         if (closed || mySeq !== requestSeq) return;
         resultBox.empty();
         resultBox.setText("Ошибка перевода: " + getErrorMessage(e));
+      } finally {
+        if (!closed && mySeq === requestSeq) {
+          trBtn.disabled = false;
+          retryBtn.disabled = false;
+        }
       }
     };
 
-    trBtn.onclick = () => void runLookup();
+    trBtn.onclick = () => void runLookup(false);
+    retryBtn.onclick = () => void runLookup(true);
     input.onkeydown = (e) => {
-      if (e.key === "Enter") {
+      if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
-        void runLookup();
+        void runLookup(false);
       }
     };
 
-if (this.textToTranslate.trim()) {
+    window.setTimeout(autoResizeInput, 0);
+
+    if (this.textToTranslate.trim()) {
       if (this.autoSpeak) speakEnglishText(this.textToTranslate);
-      await runLookup();
+      await runLookup(false);
     } else {
       window.setTimeout(() => input.focus(), 40);
     }

@@ -6,6 +6,7 @@ import { getErrorMessage } from "./settings";
 export const EXAMPLE_SEP = " — ";
 const TRANSLATE_PER_POS = 4;
 const TRANSLATE_TIMEOUT_MS = 10000;
+const AI_TRANSLATE_TIMEOUT_MS = 20000;
 const MAX_TRANSLATION_CACHE = 2000;
 const TRANSLATION_CACHE_DEBOUNCE_MS = 2000;
 const TRANSLATION_CACHE_FILENAME = "translations-cache.json";
@@ -416,6 +417,9 @@ function parseGoogleData(d: unknown): TranslationGroup[] {
     const main = (list[0] as unknown[]).map(s => Array.isArray(s) && typeof s[0] === "string" ? s[0] : "").join("").trim();
     if (main) groups.push({ pos: "перевод", terms: [main] });
   }
+  if (!groups.length && typeof list[0] === "string" && list[0].trim()) {
+    groups.push({ pos: "перевод", terms: [list[0].trim()] });
+  }
   return groups;
 }
 
@@ -494,6 +498,192 @@ export async function fetchTranslations(word: string): Promise<TranslationGroup[
   }
 
   throw lastErr || new Error("сервисы перевода временно недоступны");
+}
+
+export interface QuickTranslateContext {
+  bookTitle?: string;
+  bookAuthor?: string;
+  surroundingContext?: string;
+}
+
+export interface QuickTranslateOptions {
+  provider?: "ai" | "google";
+  apiUrl?: string;
+  apiKey?: string;
+  model?: string;
+  context?: QuickTranslateContext;
+  forceRefresh?: boolean;
+}
+
+export interface QuickTranslationResult {
+  text: string;
+  groups: TranslationGroup[];
+  provider: "ai" | "google";
+  fallbackNote?: string;
+}
+
+function hashShortContext(str: string): string {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(36);
+}
+
+function formatGroupsAsPlainText(groups: TranslationGroup[]): string {
+  if (!groups.length) return "";
+  const first = groups[0];
+  if (groups.length === 1 && first) {
+    return first.terms.join("; ");
+  }
+  return groups.map((g) => `${g.pos}: ${g.terms.join(", ")}`).join("\n");
+}
+
+async function fetchAiTranslation(
+  cleanText: string,
+  opts: QuickTranslateOptions
+): Promise<string> {
+  const apiKey = (opts.apiKey || "").trim();
+  const apiUrl = (opts.apiUrl || "https://openrouter.ai/api/v1/chat/completions").trim();
+  const model = (opts.model || "google/gemini-2.5-flash").trim();
+  if (!apiKey) throw new Error("не указан API-ключ");
+
+  const isShortPhrase = cleanText.split(/\s+/).filter(Boolean).length <= 3 && !/[.!?]/.test(cleanText);
+  const ctx = opts.context;
+  const metaParts: string[] = [];
+  if (ctx?.bookTitle) {
+    metaParts.push(`Книга: «${ctx.bookTitle}»${ctx.bookAuthor ? ` (${ctx.bookAuthor})` : ""}.`);
+  }
+  if (ctx?.surroundingContext) {
+    metaParts.push(
+      `Окружающий абзац (только для понимания контекста, НЕ переводи его целиком): """${ctx.surroundingContext}"""`
+    );
+  }
+
+  const systemPrompt = isShortPhrase
+    ? [
+        "Ты профессиональный литературный переводчик с английского на современный естественный русский.",
+        "Переведи точный смысл слова или короткого выражения с учётом контекста книги.",
+        "Выдай ТОЛЬКО перевод (1–3 самых точных значения через «; », первым — значение в данном контексте). Без вводных слов, пояснений и кавычек.",
+      ].join(" ")
+    : [
+        "Ты профессиональный литературный переводчик с английского на современный естественный русский.",
+        "Переведи фрагмент живо, точно по смыслу, стилю и идиомам, без кальки и канцелярита.",
+        "Выдай ТОЛЬКО готовый русский перевод выделенного фрагмента, без комментариев, примечаний и лишних кавычек.",
+      ].join(" ");
+
+  const userPrompt = metaParts.length
+    ? `${metaParts.join("\n")}\n\nПереведи только этот фрагмент:\n${cleanText}`
+    : cleanText;
+
+  const r = await withTimeout(
+    requestUrl({
+      url: apiUrl,
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        "X-Title": "Obsidian EPUB Reader",
+      },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+      }),
+      throw: false,
+    }),
+    AI_TRANSLATE_TIMEOUT_MS
+  );
+
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(r.text);
+  } catch {
+    parsed = null;
+  }
+
+  if (r.status >= 400) {
+    let errDetail = `HTTP ${r.status}`;
+    if (isRecord(parsed) && isRecord(parsed.error) && typeof parsed.error.message === "string") {
+      errDetail = parsed.error.message;
+    }
+    throw new Error(errDetail);
+  }
+
+  if (!isRecord(parsed) || !Array.isArray(parsed.choices)) {
+    throw new Error("пустой ответ от ИИ");
+  }
+  const firstChoice = parsed.choices[0];
+  const msg = isRecord(firstChoice) && isRecord(firstChoice.message) ? firstChoice.message : null;
+  const content = msg && typeof msg.content === "string" ? msg.content.trim() : "";
+  if (!content) throw new Error("пустой перевод от ИИ");
+
+  const hadOuterQuotes = /^[«"“].*[»"”]$/.test(cleanText);
+  return hadOuterQuotes ? content : content.replace(/^[«"“]([\s\S]*)[»"”]$/, "$1").trim();
+}
+
+export async function fetchQuickTranslation(
+  rawText: string,
+  opts?: QuickTranslateOptions
+): Promise<QuickTranslationResult> {
+  const cleanText = String(rawText ?? "").trim();
+  if (!cleanText) throw new Error("пустой запрос");
+
+  await ensureTranslationCacheLoaded();
+
+  const wantsAi = (opts?.provider ?? "ai") === "ai";
+  const hasKey = Boolean(opts?.apiKey?.trim());
+  const model = (opts?.model || "google/gemini-2.5-flash").trim().toLowerCase();
+
+  let fallbackNote: string | undefined;
+
+  if (wantsAi && hasKey) {
+    const wordCount = cleanText.split(/\s+/).filter(Boolean).length;
+    const ctxTag =
+      wordCount <= 4 && opts?.context?.surroundingContext
+        ? `::ctx:${hashShortContext(opts.context.surroundingContext)}`
+        : "";
+    const aiCacheKey = `ai::${model}${ctxTag}::${cleanText.toLowerCase()}`;
+
+    if (!opts?.forceRefresh) {
+      const cached = translationCache.get(aiCacheKey);
+      const cachedText = cached?.groups?.[0]?.terms?.[0];
+      if (cached && cachedText) {
+        cached.updatedAt = Date.now();
+        scheduleSaveTranslationCache();
+        return {
+          text: cachedText,
+          groups: cached.groups,
+          provider: "ai",
+        };
+      }
+    }
+
+    try {
+      const translated = await fetchAiTranslation(cleanText, opts ?? {});
+      const groups: TranslationGroup[] = [{ pos: "перевод", terms: [translated] }];
+      translationCache.set(aiCacheKey, { groups, updatedAt: Date.now() });
+      pruneTranslationCacheInMemory();
+      scheduleSaveTranslationCache();
+      return { text: translated, groups, provider: "ai" };
+    } catch (e: unknown) {
+      fallbackNote = `ИИ недоступен (${getErrorMessage(e)}), показан Google`;
+    }
+  } else if (wantsAi && !hasKey) {
+    fallbackNote = "Google (добавь API-ключ в настройках плагина для ИИ-перевода)";
+  }
+
+  const groups = await fetchTranslations(cleanText);
+  return {
+    text: formatGroupsAsPlainText(groups),
+    groups,
+    provider: "google",
+    fallbackNote,
+  };
 }
 
 interface ExistingWordCard {

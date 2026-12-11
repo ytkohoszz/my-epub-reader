@@ -16,6 +16,7 @@ export type PageAnimation = "slide" | "fade" | "none";
 export type BarPosition = "bottom" | "top";
 export type SpreadMode = "none" | "auto";
 export type TextAlignMode = "default" | "justify" | "left";
+export type QuickTranslateProvider = "ai" | "google";
 
 export interface LegacyLocationCacheEntry {
   sig: string;
@@ -104,6 +105,10 @@ locationsCache?: Record<string, LegacyLocationCacheEntry>;
   quotesFilePath?: string;
   autoSpeakOnTranslate?: boolean;
   autoNormalizeWord?: boolean;
+  quickTranslateProvider?: QuickTranslateProvider;
+  aiApiUrl?: string;
+  aiApiKey?: string;
+  aiModel?: string;
 }
 
 export const DEFAULTS: Settings = {
@@ -127,6 +132,10 @@ booksFolder: "Знания/Книги",
   quotesFilePath: "Знания/Цитаты из книг.md",
   autoSpeakOnTranslate: false,
   autoNormalizeWord: true,
+  quickTranslateProvider: "ai",
+  aiApiUrl: "https://openrouter.ai/api/v1/chat/completions",
+  aiApiKey: "",
+  aiModel: "google/gemini-2.5-flash",
 };
 
 export const FONT_MAP: Record<FontFamily, string> = {
@@ -173,6 +182,16 @@ export function migrateSettings(raw: unknown): Settings {
 if (s.barPosition !== "bottom" && s.barPosition !== "top") s.barPosition = "bottom";
   if (typeof s.autoSpeakOnTranslate !== "boolean") s.autoSpeakOnTranslate = false;
   if (typeof s.autoNormalizeWord !== "boolean") s.autoNormalizeWord = true;
+  if (s.quickTranslateProvider !== "ai" && s.quickTranslateProvider !== "google") {
+    s.quickTranslateProvider = DEFAULTS.quickTranslateProvider;
+  }
+  if (typeof s.aiApiUrl !== "string" || !s.aiApiUrl.trim()) {
+    s.aiApiUrl = DEFAULTS.aiApiUrl;
+  }
+  if (typeof s.aiApiKey !== "string") s.aiApiKey = "";
+  if (typeof s.aiModel !== "string" || !s.aiModel.trim()) {
+    s.aiModel = DEFAULTS.aiModel;
+  }
   return s;
 }
 
@@ -330,6 +349,60 @@ new Setting(containerEl)
           .setValue(this.plugin.settings.autoNormalizeWord !== false)
           .onChange((val) => {
             this.plugin.settings.autoNormalizeWord = val;
+            this.plugin.requestSaveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Источник быстрого перевода")
+      .setDesc("ИИ даёт естественный перевод предложений с учётом контекста книги. При отсутствии ключа автоматически используется Google.")
+      .addDropdown((drop) =>
+        drop
+          .addOption("ai", "ИИ (OpenRouter / OpenAI API)")
+          .addOption("google", "Google Translate (без ключа)")
+          .setValue(this.plugin.settings.quickTranslateProvider ?? "ai")
+          .onChange((val) => {
+            this.plugin.settings.quickTranslateProvider = val as QuickTranslateProvider;
+            this.plugin.requestSaveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("API-ключ для ИИ-перевода")
+      .setDesc("Ключ OpenRouter или другого OpenAI-совместимого провайдера")
+      .addText((text) => {
+        text.inputEl.type = "password";
+        text
+          .setPlaceholder("sk-or-v1-...")
+          .setValue(this.plugin.settings.aiApiKey ?? "")
+          .onChange((val) => {
+            this.plugin.settings.aiApiKey = val.trim();
+            this.plugin.requestSaveSettings();
+          });
+      });
+
+    new Setting(containerEl)
+      .setName("Модель для ИИ-перевода")
+      .setDesc("ID модели в выбранном API (например: google/gemini-2.5-flash, anthropic/claude-sonnet-4, openai/gpt-4.1-mini)")
+      .addText((text) =>
+        text
+          .setPlaceholder("google/gemini-2.5-flash")
+          .setValue(this.plugin.settings.aiModel ?? DEFAULTS.aiModel ?? "google/gemini-2.5-flash")
+          .onChange((val) => {
+            this.plugin.settings.aiModel = val.trim() || "google/gemini-2.5-flash";
+            this.plugin.requestSaveSettings();
+          })
+      );
+
+    new Setting(containerEl)
+      .setName("Endpoint ИИ-перевода")
+      .setDesc("URL chat/completions (по умолчанию OpenRouter)")
+      .addText((text) =>
+        text
+          .setPlaceholder("https://openrouter.ai/api/v1/chat/completions")
+          .setValue(this.plugin.settings.aiApiUrl ?? DEFAULTS.aiApiUrl ?? "https://openrouter.ai/api/v1/chat/completions")
+          .onChange((val) => {
+            this.plugin.settings.aiApiUrl = val.trim() || "https://openrouter.ai/api/v1/chat/completions";
             this.plugin.requestSaveSettings();
           })
       );

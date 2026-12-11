@@ -1035,10 +1035,112 @@ body.is-phone.my-epub-fullscreen .my-epub-wrap {
   min-width: 85px;
 }
 
+.my-epub-quick-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.my-epub-quick-title-icon,
+.my-epub-btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  color: var(--icon-color, var(--text-muted));
+}
+
+.my-epub-quick-title-icon svg,
+.my-epub-btn-icon svg,
+.my-epub-quick-icon-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+.my-epub-quick-badge {
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--pill-radius, 999px);
+  font-size: 0.72rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--icon-color, var(--text-muted));
+  background: var(--trans-faint-05, var(--background-secondary));
+  box-shadow: 0 0 0 0.5px var(--trans-faint-25, var(--background-modifier-border));
+}
+
+.my-epub-quick-input {
+  width: 100%;
+  min-height: 44px;
+  max-height: 150px;
+  padding: 8px 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  resize: none;
+  overflow-y: auto;
+}
+
+.my-epub-quick-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 0 8px;
+}
+
+.my-epub-quick-result-box {
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.my-epub-quick-text {
+  font-size: 0.94rem;
+  line-height: 1.5;
+  color: var(--color-base-100, var(--text-normal));
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.my-epub-quick-loading {
+  font-size: 0.86rem;
+  color: var(--icon-color, var(--text-muted));
+}
+
 .my-epub-quick-terms {
   font-size: 0.9rem;
   font-weight: var(--font-semibold, 600);
   color: var(--color-base-100, var(--text-normal));
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.my-epub-quick-meta {
+  font-size: 0.76rem;
+  color: var(--icon-color, var(--text-muted));
+  margin-top: -4px;
+}
+
+.my-epub-quick-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.my-epub-quick-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.my-epub-quick-copy-btn.is-copied {
+  color: var(--color-accent-1, var(--text-accent));
+  box-shadow: inset 0 0 0 1px var(--color-accent-3, var(--interactive-accent));
 }
 
 .my-epub-variant-chip {
