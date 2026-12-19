@@ -1481,6 +1481,429 @@ body.is-tablet .my-epub-btn {
   box-shadow: inset 0 0 0 1px var(--color-accent-3, var(--interactive-accent)) !important;
 }
 
+/* === v0.3.18: Velocity 2.1.0 Editorial Polish, 5 Themes, TOC/Bookmarks & PC/iPad/iPhone Ergonomics === */
+
+/* Спокойный книжный колонтитул сверху */
+.my-epub-top-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(1180px, calc(100% - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
+  margin: 0 auto;
+  padding: 6px 8px 2px;
+  font-size: 0.75rem;
+  line-height: 1.25;
+  color: var(--icon-color, var(--text-muted));
+  opacity: 0.78;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.my-epub-top-meta.is-hidden,
+.my-epub.my-epub-in-fullscreen .my-epub-top-meta {
+  display: none !important;
+}
+
+.my-epub-top-chapter {
+  min-width: 0;
+  max-width: 65%;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: none !important;
+  border-radius: var(--radius-s, 6px);
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font-size: inherit;
+  font-weight: var(--font-semi-medium, 500);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.my-epub-top-chapter:hover {
+  color: var(--text-normal);
+  background: var(--background-modifier-hover) !important;
+}
+
+.my-epub-top-stats {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* Тонкая 2px линия глубины книги в полноэкранном режиме */
+.my-epub-ambient-progress {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(128, 128, 128, 0.14);
+  z-index: 20;
+  pointer-events: none;
+}
+
+.my-epub.my-epub-in-fullscreen .my-epub-ambient-progress {
+  display: block;
+}
+
+.my-epub-ambient-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--interactive-accent);
+  opacity: 0.72;
+  transition: width 220ms ease-out;
+}
+
+/* Деликатный книжный корешок по центру 2-страничного разворота на ПК и iPad Landscape */
+.my-epub-box {
+  position: relative;
+}
+
+@media (min-width: 820px) {
+  .my-epub.my-epub-is-spread .my-epub-box::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    left: 50%;
+    width: 1px;
+    transform: translateX(-0.5px);
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      rgba(128, 128, 128, 0.18) 12%,
+      rgba(128, 128, 128, 0.18) 88%,
+      transparent
+    );
+    pointer-events: none;
+    z-index: 4;
+  }
+}
+
+/* Выравнивание монохромных иконок Lucide в кнопках панели и модалок */
+.my-epub-icon-only-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+}
+
+.my-epub-icon-only-btn svg,
+.my-epub-btn svg,
+.my-epub-fs-btn svg,
+.my-epub-sel-btn svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.85;
+  flex-shrink: 0;
+}
+
+.my-epub-inline-icon-btn {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 7px;
+}
+
+.my-epub-back-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.my-epub-back-pill-close {
+  width: 22px;
+  height: 22px;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.my-epub-back-pill-close:hover {
+  background: var(--background-modifier-hover) !important;
+  color: var(--text-normal);
+}
+
+.my-epub-fs-info {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.my-epub-info {
+  border: none !important;
+  background: transparent;
+}
+
+/* Активная закладка на текущей странице */
+.my-epub-bookmark-btn.is-active {
+  color: var(--interactive-accent) !important;
+  background: color-mix(in oklab, var(--interactive-accent) 14%, transparent) !important;
+}
+
+.my-epub-bookmark-btn.is-active svg {
+  fill: currentColor;
+}
+
+/* Тема «Бумага» (тёплая дневная книга #faf8f3) */
+.view-content.my-epub.my-epub-is-paper,
+.my-epub.my-epub-is-paper {
+  background-color: #faf8f3 !important;
+  color: #23201d;
+}
+
+.my-epub.my-epub-is-paper .my-epub-top-meta,
+.my-epub.my-epub-is-paper .my-epub-info,
+.my-epub.my-epub-is-paper .my-epub-fs-info {
+  color: #6e665c;
+}
+
+.my-epub.my-epub-is-paper .my-epub-bar,
+.my-epub.my-epub-is-paper .my-epub-fs-bar,
+.my-epub.my-epub-is-paper .my-epub-back-pill,
+.my-epub.my-epub-is-paper .my-epub-sel-popover {
+  background: rgba(246, 242, 233, 0.94) !important;
+  color: #23201d;
+  box-shadow:
+    0 0 0 0.5px #ddd6c7,
+    0 8px 24px rgba(35, 32, 29, 0.09) !important;
+}
+
+.my-epub.my-epub-is-paper .my-epub-btn,
+.my-epub.my-epub-is-paper .my-epub-fs-btn,
+.my-epub.my-epub-is-paper .my-epub-sel-btn {
+  background: transparent !important;
+  color: #2d2925 !important;
+}
+
+.my-epub.my-epub-is-paper .my-epub-btn:hover,
+.my-epub.my-epub-is-paper .my-epub-fs-btn:hover,
+.my-epub.my-epub-is-paper .my-epub-sel-btn:hover,
+.my-epub.my-epub-is-paper .my-epub-info:hover {
+  background: rgba(35, 32, 29, 0.06) !important;
+  color: #171513 !important;
+}
+
+.my-epub.my-epub-is-paper .my-epub-sel-btn-accent {
+  background: #2b5b84 !important;
+  color: #ffffff !important;
+}
+
+.my-epub.my-epub-is-paper .my-epub-hl-card {
+  background: rgba(250, 248, 243, 0.98);
+  color: #23201d;
+  box-shadow:
+    inset 0 2.5px 0 0 #2b5b84,
+    0 0 0 0.5px #ddd6c7,
+    0 12px 28px rgba(35, 32, 29, 0.14);
+}
+
+body.my-epub-fullscreen.my-epub-paper-bg,
+body.my-epub-fullscreen.my-epub-paper-bg .app-container,
+body.my-epub-fullscreen.my-epub-paper-bg .horizontal-main-container,
+body.my-epub-fullscreen.my-epub-paper-bg .workspace,
+body.my-epub-fullscreen.my-epub-paper-bg .workspace-split,
+body.my-epub-fullscreen.my-epub-paper-bg .workspace-tabs,
+body.my-epub-fullscreen.my-epub-paper-bg .workspace-leaf,
+body.my-epub-fullscreen.my-epub-paper-bg .workspace-leaf-content {
+  background-color: #faf8f3 !important;
+}
+
+/* Тема «Сумерки» (мягкий графитовый вечерний режим #1c2026) */
+.view-content.my-epub.my-epub-is-dusk,
+.my-epub.my-epub-is-dusk {
+  background-color: #1c2026 !important;
+  color: #d5dae2;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-top-meta,
+.my-epub.my-epub-is-dusk .my-epub-info,
+.my-epub.my-epub-is-dusk .my-epub-fs-info {
+  color: #8c95a4;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-bar,
+.my-epub.my-epub-is-dusk .my-epub-fs-bar,
+.my-epub.my-epub-is-dusk .my-epub-back-pill,
+.my-epub.my-epub-is-dusk .my-epub-sel-popover {
+  background: rgba(34, 39, 47, 0.94) !important;
+  color: #d5dae2;
+  box-shadow:
+    0 0 0 0.5px #343c48,
+    0 8px 24px rgba(0, 0, 0, 0.36) !important;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-btn,
+.my-epub.my-epub-is-dusk .my-epub-fs-btn,
+.my-epub.my-epub-is-dusk .my-epub-sel-btn {
+  background: transparent !important;
+  color: #d5dae2 !important;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-btn:hover,
+.my-epub.my-epub-is-dusk .my-epub-fs-btn:hover,
+.my-epub.my-epub-is-dusk .my-epub-sel-btn:hover,
+.my-epub.my-epub-is-dusk .my-epub-info:hover {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #eef2f7 !important;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-sel-btn-accent {
+  background: var(--interactive-accent) !important;
+  color: var(--text-on-accent) !important;
+}
+
+.my-epub.my-epub-is-dusk .my-epub-hl-card {
+  background: rgba(30, 35, 42, 0.97);
+  color: #d5dae2;
+  box-shadow:
+    inset 0 2.5px 0 0 var(--interactive-accent),
+    0 0 0 0.5px #343c48,
+    0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+body.my-epub-fullscreen.my-epub-dusk-bg,
+body.my-epub-fullscreen.my-epub-dusk-bg .app-container,
+body.my-epub-fullscreen.my-epub-dusk-bg .horizontal-main-container,
+body.my-epub-fullscreen.my-epub-dusk-bg .workspace,
+body.my-epub-fullscreen.my-epub-dusk-bg .workspace-split,
+body.my-epub-fullscreen.my-epub-dusk-bg .workspace-tabs,
+body.my-epub-fullscreen.my-epub-dusk-bg .workspace-leaf,
+body.my-epub-fullscreen.my-epub-dusk-bg .workspace-leaf-content {
+  background-color: #1c2026 !important;
+}
+
+/* Обновлённый глубокий OLED фон темы «Ночь» (#0e0f12) */
+.view-content.my-epub.my-epub-is-night,
+.my-epub.my-epub-is-night,
+body.my-epub-fullscreen.my-epub-night-bg,
+body.my-epub-fullscreen.my-epub-night-bg .app-container,
+body.my-epub-fullscreen.my-epub-night-bg .horizontal-main-container,
+body.my-epub-fullscreen.my-epub-night-bg .workspace,
+body.my-epub-fullscreen.my-epub-night-bg .workspace-split,
+body.my-epub-fullscreen.my-epub-night-bg .workspace-tabs,
+body.my-epub-fullscreen.my-epub-night-bg .workspace-leaf,
+body.my-epub-fullscreen.my-epub-night-bg .workspace-leaf-content {
+  background-color: #0e0f12 !important;
+}
+
+.my-epub.my-epub-is-sepia .my-epub-top-meta {
+  color: #6a5846;
+}
+
+.my-epub.my-epub-is-night .my-epub-top-meta {
+  color: #7d838e;
+}
+
+/* Модальное окно Оглавления, Закладок, Выделений и Поиска */
+.my-epub-nav-modal {
+  min-width: min(540px, 86vw);
+}
+
+.my-epub-toc-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  border: none !important;
+  border-radius: var(--radius-s, 8px);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.my-epub-toc-item.is-current {
+  background: color-mix(in oklab, var(--interactive-accent) 12%, transparent) !important;
+  color: var(--color-accent-1, var(--text-accent));
+  font-weight: var(--font-semibold, 600);
+}
+
+.my-epub-toc-item-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.my-epub-toc-item-label.is-subitem {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.my-epub-toc-item.is-current .my-epub-toc-item-label.is-subitem {
+  color: inherit;
+}
+
+.my-epub-toc-current-tag {
+  flex-shrink: 0;
+  font-size: 0.72rem;
+  font-weight: var(--font-semibold, 600);
+  color: var(--interactive-accent);
+}
+
+.my-epub-bm-excerpt {
+  margin-top: 4px;
+  font-size: 0.83rem;
+  line-height: 1.42;
+  color: var(--text-muted);
+  word-break: break-word;
+}
+
+.my-epub-bm-excerpt.is-primary {
+  margin-top: 2px;
+  font-size: 0.88rem;
+  color: var(--text-normal);
+}
+
+.my-epub-hl-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.my-epub-hl-filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.my-epub-hl-search-input {
+  flex: 1 1 180px;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 0.83rem;
+}
+
+/* Эргономика одной руки на iPhone / iPad (>= 42-44px тап-зоны) */
+body.is-phone .my-epub-btn {
+  min-width: 38px;
+  min-height: 40px;
+  padding: 0 6px;
+}
+
+body.is-tablet .my-epub-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .my-epub button,
   .my-epub-modal button,
@@ -1488,6 +1911,7 @@ body.is-tablet .my-epub-btn {
   .my-epub-modal textarea,
   .my-epub-modal select,
   .my-epub-progress-fill,
+  .my-epub-ambient-progress-fill,
   .my-epub-sel-popover,
   .my-epub-box.my-epub-anim-next,
   .my-epub-box.my-epub-anim-prev,
