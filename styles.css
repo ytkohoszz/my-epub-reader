@@ -1904,6 +1904,320 @@ body.is-tablet .my-epub-btn {
   min-height: 44px;
 }
 
+/* === v0.3.20: Полная изоляция тем панели и кнопок читалки от внешней темы Obsidian (ПК / iPad / iPhone) === */
+
+.view-content.my-epub,
+.my-epub {
+  --epub-page-bg: var(--background-primary);
+  --epub-bar-bg: var(--modal-small-background, var(--trans-faint-05, var(--background-secondary)));
+  --epub-bar-border: var(--menu-border-color, var(--trans-faint-25, var(--background-modifier-border)));
+  --epub-bar-shadow: var(--menu-shadow, 0 8px 24px rgba(0, 0, 0, 0.16));
+  --epub-card-bg: var(--modal-small-background, var(--modal-background, var(--background-primary)));
+  --epub-fg: var(--color-base-100, var(--text-normal));
+  --epub-muted: var(--icon-color, var(--text-muted));
+  --epub-icon: var(--control-icon-color, var(--text-normal));
+  --epub-hover-bg: var(--control-icon-background, var(--background-modifier-hover));
+  --epub-chip-bg: var(--background-primary);
+  --epub-track-bg: var(--trans-faint-20, var(--background-modifier-border));
+  --epub-accent: var(--interactive-accent);
+  --epub-accent-soft: color-mix(in oklab, var(--interactive-accent) 14%, transparent);
+  --epub-on-accent: var(--text-on-accent);
+  --epub-spine-line: rgba(128, 128, 128, 0.18);
+
+  background-color: var(--epub-page-bg) !important;
+  color: var(--epub-fg);
+}
+
+/* Тема «Бумага» (#faf8f3) — одинаково чистая и при тёмной, и при светлой теме Obsidian */
+.view-content.my-epub.my-epub-is-paper,
+.my-epub.my-epub-is-paper {
+  --epub-page-bg: #faf8f3;
+  --epub-bar-bg: rgba(245, 240, 230, 0.94);
+  --epub-bar-border: rgba(35, 32, 29, 0.12);
+  --epub-bar-shadow: 0 8px 24px rgba(35, 32, 29, 0.09);
+  --epub-card-bg: rgba(250, 248, 243, 0.98);
+  --epub-fg: #23201d;
+  --epub-muted: #686056;
+  --epub-icon: #2d2925;
+  --epub-hover-bg: rgba(35, 32, 29, 0.065);
+  --epub-chip-bg: rgba(255, 253, 248, 0.92);
+  --epub-track-bg: rgba(35, 32, 29, 0.14);
+  --epub-accent: #2b5b84;
+  --epub-accent-soft: rgba(43, 91, 132, 0.13);
+  --epub-on-accent: #ffffff;
+  --epub-spine-line: rgba(35, 32, 29, 0.11);
+}
+
+/* Тема «Сепия» (#f4ecd8) */
+.view-content.my-epub.my-epub-is-sepia,
+.my-epub.my-epub-is-sepia {
+  --epub-page-bg: #f4ecd8;
+  --epub-bar-bg: rgba(236, 226, 203, 0.94);
+  --epub-bar-border: rgba(92, 75, 55, 0.2);
+  --epub-bar-shadow: 0 8px 24px rgba(59, 47, 47, 0.13);
+  --epub-card-bg: rgba(244, 236, 216, 0.98);
+  --epub-fg: #3b2f2f;
+  --epub-muted: #6a5846;
+  --epub-icon: #3f322a;
+  --epub-hover-bg: rgba(92, 75, 55, 0.105);
+  --epub-chip-bg: rgba(247, 240, 223, 0.94);
+  --epub-track-bg: rgba(92, 75, 55, 0.2);
+  --epub-accent: #8b4513;
+  --epub-accent-soft: rgba(139, 69, 19, 0.14);
+  --epub-on-accent: #fdf8ee;
+  --epub-spine-line: rgba(92, 75, 55, 0.16);
+}
+
+/* Тема «Сумерки» (#1c2026) */
+.view-content.my-epub.my-epub-is-dusk,
+.my-epub.my-epub-is-dusk {
+  --epub-page-bg: #1c2026;
+  --epub-bar-bg: rgba(33, 38, 46, 0.94);
+  --epub-bar-border: rgba(255, 255, 255, 0.09);
+  --epub-bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  --epub-card-bg: rgba(30, 35, 42, 0.98);
+  --epub-fg: #dce1e9;
+  --epub-muted: #8e97a6;
+  --epub-icon: #cfd6e0;
+  --epub-hover-bg: rgba(255, 255, 255, 0.075);
+  --epub-chip-bg: rgba(42, 48, 58, 0.94);
+  --epub-track-bg: rgba(255, 255, 255, 0.15);
+  --epub-accent: var(--interactive-accent, #6ca6e8);
+  --epub-accent-soft: color-mix(in oklab, var(--interactive-accent, #6ca6e8) 18%, transparent);
+  --epub-on-accent: var(--text-on-accent, #ffffff);
+  --epub-spine-line: rgba(255, 255, 255, 0.09);
+}
+
+/* Тема «Ночь» (#0e0f12, OLED) */
+.view-content.my-epub.my-epub-is-night,
+.my-epub.my-epub-is-night {
+  --epub-page-bg: #0e0f12;
+  --epub-bar-bg: rgba(22, 24, 29, 0.95);
+  --epub-bar-border: rgba(255, 255, 255, 0.085);
+  --epub-bar-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  --epub-card-bg: rgba(20, 22, 27, 0.98);
+  --epub-fg: #d4d8df;
+  --epub-muted: #828894;
+  --epub-icon: #c4c9d2;
+  --epub-hover-bg: rgba(255, 255, 255, 0.07);
+  --epub-chip-bg: rgba(31, 34, 41, 0.95);
+  --epub-track-bg: rgba(255, 255, 255, 0.14);
+  --epub-accent: var(--interactive-accent, #7aa8f0);
+  --epub-accent-soft: color-mix(in oklab, var(--interactive-accent, #7aa8f0) 18%, transparent);
+  --epub-on-accent: var(--text-on-accent, #ffffff);
+  --epub-spine-line: rgba(255, 255, 255, 0.08);
+}
+
+/* Островные панели: основная панель, fullscreen-пульт, пилюля возврата, контекстный остров выделения */
+.my-epub .my-epub-bar,
+.my-epub .my-epub-fs-bar,
+.my-epub .my-epub-back-pill,
+.my-epub .my-epub-sel-popover {
+  background: var(--epub-bar-bg) !important;
+  background-color: var(--epub-bar-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow:
+    0 0 0 0.5px var(--epub-bar-border),
+    var(--epub-bar-shadow) !important;
+}
+
+/* Жёсткий сброс глобального фона/тени button:not(.clickable-icon) темы Obsidian/Velocity для всех прозрачных кнопок панели */
+.my-epub button.my-epub-info,
+.my-epub button.my-epub-fs-info,
+.my-epub button.my-epub-btn,
+.my-epub button.my-epub-fs-btn,
+.my-epub button.my-epub-top-chapter,
+.my-epub button.my-epub-back-pill-btn,
+.my-epub button.my-epub-back-pill-close,
+.my-epub button.my-epub-hl-card-close {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.my-epub button.my-epub-info,
+.my-epub button.my-epub-fs-info {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub button.my-epub-btn,
+.my-epub button.my-epub-fs-btn {
+  color: var(--epub-icon) !important;
+}
+
+.my-epub .my-epub-top-meta {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub button.my-epub-top-chapter {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub button.my-epub-back-pill-btn {
+  color: var(--epub-fg) !important;
+}
+
+.my-epub button.my-epub-back-pill-close,
+.my-epub button.my-epub-hl-card-close {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub button.my-epub-info:hover,
+.my-epub button.my-epub-info:active,
+.my-epub button.my-epub-fs-info:hover,
+.my-epub button.my-epub-fs-info:active,
+.my-epub button.my-epub-btn:hover,
+.my-epub button.my-epub-btn:active,
+.my-epub button.my-epub-fs-btn:hover,
+.my-epub button.my-epub-fs-btn:active,
+.my-epub button.my-epub-top-chapter:hover,
+.my-epub button.my-epub-top-chapter:active,
+.my-epub button.my-epub-back-pill-close:hover,
+.my-epub button.my-epub-back-pill-close:active,
+.my-epub button.my-epub-hl-card-close:hover,
+.my-epub button.my-epub-hl-card-close:active {
+  background: var(--epub-hover-bg) !important;
+  background-color: var(--epub-hover-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow: none !important;
+}
+
+/* Активная закладка на текущей странице */
+.my-epub button.my-epub-bookmark-btn.is-active {
+  color: var(--epub-accent) !important;
+  background: var(--epub-accent-soft) !important;
+  background-color: var(--epub-accent-soft) !important;
+  box-shadow: none !important;
+}
+
+/* Прогресс-бар страницы и полноэкранная линия глубины */
+.my-epub .my-epub-progress-track {
+  background: var(--epub-track-bg) !important;
+}
+
+.my-epub .my-epub-progress-fill,
+.my-epub .my-epub-ambient-progress-fill {
+  background: var(--epub-accent) !important;
+}
+
+@media (min-width: 820px) {
+  .my-epub.my-epub-is-spread .my-epub-box::after {
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--epub-spine-line) 12%,
+      var(--epub-spine-line) 88%,
+      transparent
+    );
+  }
+}
+
+/* Кнопки контекстного острова выделения текста */
+.my-epub button.my-epub-sel-btn {
+  background: var(--epub-chip-bg) !important;
+  background-color: var(--epub-chip-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow: 0 0 0 0.5px var(--epub-bar-border) !important;
+}
+
+.my-epub button.my-epub-sel-btn:hover,
+.my-epub button.my-epub-sel-btn:active {
+  background: var(--epub-hover-bg) !important;
+  background-color: var(--epub-hover-bg) !important;
+  color: var(--epub-fg) !important;
+}
+
+.my-epub button.my-epub-sel-btn.my-epub-sel-btn-accent,
+.my-epub button.my-epub-sel-btn.my-epub-sel-btn-accent:hover {
+  background: var(--epub-accent) !important;
+  background-color: var(--epub-accent) !important;
+  color: var(--epub-on-accent) !important;
+  box-shadow: none !important;
+}
+
+/* Всплывающая карточка слова / цитаты внутри холста книги */
+.my-epub .my-epub-hl-card {
+  background: var(--epub-card-bg) !important;
+  background-color: var(--epub-card-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow:
+    inset 0 2.5px 0 0 var(--epub-accent),
+    0 0 0 0.5px var(--epub-bar-border),
+    var(--epub-bar-shadow) !important;
+}
+
+.my-epub .my-epub-hl-card.my-epub-hl-card-quote {
+  box-shadow:
+    inset 0 2.5px 0 0 var(--color-orange, #e5a158),
+    0 0 0 0.5px var(--epub-bar-border),
+    var(--epub-bar-shadow) !important;
+}
+
+.my-epub .my-epub-hl-card-title {
+  color: var(--epub-fg) !important;
+}
+
+.my-epub .my-epub-hl-card-body {
+  color: var(--epub-accent) !important;
+}
+
+.my-epub .my-epub-hl-card-example,
+.my-epub .my-epub-hl-card .my-epub-quick-title-icon {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn:not(.mod-cta) {
+  background: var(--epub-chip-bg) !important;
+  background-color: var(--epub-chip-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow: 0 0 0 0.5px var(--epub-bar-border) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn:not(.mod-cta) .my-epub-btn-icon {
+  color: var(--epub-muted) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn:not(.mod-cta):hover {
+  background: var(--epub-hover-bg) !important;
+  background-color: var(--epub-hover-bg) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn.mod-cta {
+  background: var(--epub-accent) !important;
+  background-color: var(--epub-accent) !important;
+  color: var(--epub-on-accent) !important;
+  box-shadow: none !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn.mod-cta .my-epub-btn-icon {
+  color: var(--epub-on-accent) !important;
+}
+
+.my-epub .my-epub-error {
+  background: var(--epub-card-bg) !important;
+  color: var(--epub-fg) !important;
+  box-shadow: 0 0 0 0.5px var(--epub-bar-border) !important;
+}
+
+.my-epub .my-epub-error-details {
+  color: var(--epub-muted) !important;
+}
+
+/* Защита прозрачных вкладок и пунктов оглавления в модальных окнах от button:not(.clickable-icon) */
+.my-epub-modal button.my-epub-nav-tab:not(.is-active),
+.my-epub-modal button.my-epub-toc-item:not(.is-current) {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.my-epub-modal button.my-epub-toc-item:not(.is-current):hover,
+.my-epub-modal button.my-epub-toc-item:not(.is-current):active {
+  background: var(--background-modifier-hover) !important;
+  background-color: var(--background-modifier-hover) !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .my-epub button,
   .my-epub-modal button,
