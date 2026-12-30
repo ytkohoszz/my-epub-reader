@@ -2271,3 +2271,571 @@ body.is-tablet .my-epub-btn {
     animation: none !important;
   }
 }
+
+/* ============================================================
+   Themed UI Override (visual-only, 5-theme adaptive)
+   ============================================================ */
+
+/* 1. Default & Light/Paper tokens (seamless book page + themed chrome) */
+.view-content.my-epub,
+.my-epub,
+.modal:has(.my-epub-modal),
+.modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(64, 136, 245, 0.9) 0%, rgba(32, 94, 220, 0.94) 100%);
+  --epub-th-bar-rim: rgba(255, 255, 255, 0.42);
+  --epub-th-bar-border: rgba(255, 255, 255, 0.22);
+  --epub-th-bar-shadow: 0 14px 32px -12px rgba(6, 34, 108, 0.56);
+  --epub-th-bar-fg: #ffffff;
+  --epub-th-bar-muted: rgba(255, 255, 255, 0.88);
+  --epub-th-bar-hover: rgba(255, 255, 255, 0.18);
+  --epub-th-bar-chip: rgba(255, 255, 255, 0.16);
+  --epub-th-bar-track: rgba(255, 255, 255, 0.26);
+  --epub-th-progress: linear-gradient(90deg, #62d052 0%, #38aa36 100%);
+  --epub-th-cta-bg: linear-gradient(180deg, #62d052 0%, #38aa36 55%, #2a8f2a 100%);
+  --epub-th-cta-hover: linear-gradient(180deg, #70da60 0%, #40b83e 55%, #2f9c2f 100%);
+  --epub-th-cta-fg: #ffffff;
+  --epub-th-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 4px 14px -4px rgba(42, 143, 42, 0.78);
+  --epub-th-stripe: linear-gradient(90deg, #1f63d6 0%, #3f8cf0 48%, #5fbf3a 100%);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 249, 255, 0.92) 100%);
+  --epub-th-card-fg: #0e2a52;
+  --epub-th-card-muted: #46618a;
+  --epub-th-card-accent: #1f5fd6;
+  --epub-th-card-border: rgba(14, 42, 82, 0.14);
+  --epub-th-card-chip: rgba(255, 255, 255, 0.92);
+  --epub-th-card-hover: rgba(36, 94, 219, 0.1);
+  --epub-th-modal-scheme: light;
+  --epub-th-modal-bg: #3a86ee;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 22% 8% at 18% 12%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.48) 45%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 24% 8% at 74% 16%, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.42) 45%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 135% 46% at 36% 100%, #2c7616 0%, #3f9a22 50%, #66bd35 90%, #8ad448 99.2%, rgba(138, 212, 72, 0) 100%),
+    radial-gradient(ellipse 60% 42% at 104% 100%, #2a6f15 0%, #3c8d20 70%, #56a82e 99.2%, rgba(86, 168, 46, 0) 100%),
+    linear-gradient(180deg, #0f47c0 0%, #2367df 28%, #4b93f1 52%, #94c8fb 66%, #cfe8ff 74%, #e6f4ff 78%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.82) 100%);
+  --epub-th-item-bg: rgba(255, 255, 255, 0.9);
+  --epub-th-input-bg: #ffffff;
+  --epub-th-input-border: rgba(14, 42, 82, 0.16);
+  --epub-th-focus: #2b6be6;
+}
+
+/* Auto mode when Obsidian itself is in dark mode */
+body.theme-dark .view-content.my-epub.my-epub-is-auto,
+body.theme-dark .my-epub.my-epub-is-auto,
+body.theme-dark:has(.my-epub.my-epub-is-auto) .modal:has(.my-epub-modal),
+body.theme-dark:has(.my-epub.my-epub-is-auto) .modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(44, 96, 204, 0.92) 0%, rgba(24, 62, 148, 0.95) 100%);
+  --epub-th-bar-rim: rgba(180, 214, 255, 0.28);
+  --epub-th-bar-border: rgba(140, 188, 255, 0.2);
+  --epub-th-bar-shadow: 0 14px 32px -10px rgba(0, 0, 0, 0.62);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(22, 30, 46, 0.96) 0%, rgba(16, 22, 34, 0.96) 100%);
+  --epub-th-card-fg: #e8f0fc;
+  --epub-th-card-muted: #9eb3d0;
+  --epub-th-card-accent: #68a8ff;
+  --epub-th-card-border: rgba(140, 184, 255, 0.2);
+  --epub-th-card-chip: rgba(32, 44, 66, 0.94);
+  --epub-th-card-hover: rgba(96, 160, 255, 0.16);
+  --epub-th-modal-scheme: dark;
+  --epub-th-modal-bg: #122342;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 30% 10% at 22% 14%, rgba(120, 178, 255, 0.2) 0%, rgba(120, 178, 255, 0) 72%),
+    radial-gradient(ellipse 135% 44% at 36% 100%, #153e1a 0%, #1f5c26 55%, #2d7a32 98%, rgba(45, 122, 50, 0) 100%),
+    linear-gradient(180deg, #0b1936 0%, #142f66 42%, #1e468a 72%, #173361 100%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(22, 30, 46, 0.9) 0%, rgba(18, 25, 38, 0.88) 100%);
+  --epub-th-item-bg: rgba(28, 38, 56, 0.88);
+  --epub-th-input-bg: #141c2c;
+  --epub-th-input-border: rgba(140, 184, 255, 0.24);
+  --epub-th-focus: #5a9eff;
+}
+
+/* 2. Paper theme («Бумага») — explicit daylight palette even if Obsidian is dark */
+.view-content.my-epub.my-epub-is-paper,
+.my-epub.my-epub-is-paper,
+body:has(.my-epub.my-epub-is-paper) .modal:has(.my-epub-modal),
+body:has(.my-epub.my-epub-is-paper) .modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(64, 136, 245, 0.9) 0%, rgba(32, 94, 220, 0.94) 100%);
+  --epub-th-bar-rim: rgba(255, 255, 255, 0.44);
+  --epub-th-bar-border: rgba(255, 255, 255, 0.22);
+  --epub-th-bar-shadow: 0 12px 28px -10px rgba(6, 34, 108, 0.46);
+  --epub-th-bar-fg: #ffffff;
+  --epub-th-bar-muted: rgba(255, 255, 255, 0.9);
+  --epub-th-bar-hover: rgba(255, 255, 255, 0.18);
+  --epub-th-bar-chip: rgba(255, 255, 255, 0.16);
+  --epub-th-bar-track: rgba(255, 255, 255, 0.28);
+  --epub-th-progress: linear-gradient(90deg, #62d052 0%, #38aa36 100%);
+  --epub-th-cta-bg: linear-gradient(180deg, #62d052 0%, #38aa36 55%, #2a8f2a 100%);
+  --epub-th-cta-hover: linear-gradient(180deg, #70da60 0%, #40b83e 55%, #2f9c2f 100%);
+  --epub-th-cta-fg: #ffffff;
+  --epub-th-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 4px 14px -4px rgba(42, 143, 42, 0.72);
+  --epub-th-stripe: linear-gradient(90deg, #1f63d6 0%, #3f8cf0 48%, #5fbf3a 100%);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(255, 254, 250, 0.97) 0%, rgba(248, 245, 238, 0.94) 100%);
+  --epub-th-card-fg: #1d2738;
+  --epub-th-card-muted: #52637a;
+  --epub-th-card-accent: #1f5fd6;
+  --epub-th-card-border: rgba(35, 32, 29, 0.14);
+  --epub-th-card-chip: rgba(255, 253, 248, 0.95);
+  --epub-th-card-hover: rgba(36, 94, 219, 0.09);
+  --epub-th-modal-scheme: light;
+  --epub-th-modal-bg: #3a86ee;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 22% 8% at 18% 12%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.5) 45%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 24% 8% at 74% 16%, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.45) 45%, rgba(255, 255, 255, 0) 72%),
+    radial-gradient(ellipse 135% 46% at 36% 100%, #2c7616 0%, #3f9a22 50%, #66bd35 90%, #8ad448 99.2%, rgba(138, 212, 72, 0) 100%),
+    radial-gradient(ellipse 60% 42% at 104% 100%, #2a6f15 0%, #3c8d20 70%, #56a82e 99.2%, rgba(86, 168, 46, 0) 100%),
+    linear-gradient(180deg, #0f47c0 0%, #2367df 28%, #4b93f1 52%, #94c8fb 66%, #cfe8ff 74%, #faf8f3 80%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(255, 253, 248, 0.93) 0%, rgba(250, 247, 240, 0.85) 100%);
+  --epub-th-item-bg: rgba(255, 253, 248, 0.92);
+  --epub-th-input-bg: #fffdf9;
+  --epub-th-input-border: rgba(35, 32, 29, 0.16);
+  --epub-th-focus: #2b6be6;
+}
+
+/* 3. Sepia theme («Сепия») — warm golden-hour parchment & olive meadow harmony */
+.view-content.my-epub.my-epub-is-sepia,
+.my-epub.my-epub-is-sepia,
+body:has(.my-epub.my-epub-is-sepia) .modal:has(.my-epub-modal),
+body:has(.my-epub.my-epub-is-sepia) .modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(164, 110, 58, 0.92) 0%, rgba(124, 74, 34, 0.96) 100%);
+  --epub-th-bar-rim: rgba(255, 244, 218, 0.38);
+  --epub-th-bar-border: rgba(255, 236, 198, 0.22);
+  --epub-th-bar-shadow: 0 12px 28px -10px rgba(68, 42, 18, 0.42);
+  --epub-th-bar-fg: #fdf7ea;
+  --epub-th-bar-muted: rgba(253, 247, 234, 0.86);
+  --epub-th-bar-hover: rgba(255, 244, 218, 0.18);
+  --epub-th-bar-chip: rgba(255, 244, 218, 0.16);
+  --epub-th-bar-track: rgba(255, 244, 218, 0.28);
+  --epub-th-progress: linear-gradient(90deg, #88b552 0%, #5c8d3e 100%);
+  --epub-th-cta-bg: linear-gradient(180deg, #74a448 0%, #548234 55%, #426b27 100%);
+  --epub-th-cta-hover: linear-gradient(180deg, #82b354 0%, #5f913c 55%, #4c7a2e 100%);
+  --epub-th-cta-fg: #fdf8ee;
+  --epub-th-cta-shadow: inset 0 1px 0 rgba(255, 248, 224, 0.38), 0 4px 14px -4px rgba(66, 107, 39, 0.65);
+  --epub-th-stripe: linear-gradient(90deg, #9b5a23 0%, #c88642 48%, #67963f 100%);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(251, 245, 230, 0.97) 0%, rgba(242, 232, 208, 0.95) 100%);
+  --epub-th-card-fg: #3b2f2f;
+  --epub-th-card-muted: #6a5846;
+  --epub-th-card-accent: #8b4513;
+  --epub-th-card-border: rgba(92, 75, 55, 0.22);
+  --epub-th-card-chip: rgba(249, 242, 224, 0.94);
+  --epub-th-card-hover: rgba(139, 69, 19, 0.11);
+  --epub-th-modal-scheme: light;
+  --epub-th-modal-bg: #c89d68;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 24% 8% at 18% 12%, rgba(255, 248, 230, 0.78) 0%, rgba(255, 244, 218, 0) 72%),
+    radial-gradient(ellipse 26% 8% at 76% 16%, rgba(255, 246, 224, 0.72) 0%, rgba(255, 242, 212, 0) 72%),
+    radial-gradient(ellipse 135% 46% at 36% 100%, #5e6d30 0%, #76853c 52%, #97a353 92%, #abb468 99.2%, rgba(171, 180, 104, 0) 100%),
+    radial-gradient(ellipse 60% 42% at 104% 100%, #55632b 0%, #6b7b37 72%, #869449 99.2%, rgba(134, 148, 73, 0) 100%),
+    linear-gradient(180deg, #9a6635 0%, #b9854d 28%, #d4ab76 54%, #e9d2ad 70%, #f4ecd8 80%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(252, 247, 234, 0.93) 0%, rgba(244, 235, 214, 0.86) 100%);
+  --epub-th-item-bg: rgba(250, 243, 226, 0.92);
+  --epub-th-input-bg: #fbf5e6;
+  --epub-th-input-border: rgba(92, 75, 55, 0.24);
+  --epub-th-focus: #8b4513;
+}
+
+/* 4. Dusk theme («Сумерки») — calm twilight indigo & pine harmony */
+.view-content.my-epub.my-epub-is-dusk,
+.my-epub.my-epub-is-dusk,
+body:has(.my-epub.my-epub-is-dusk) .modal:has(.my-epub-modal),
+body:has(.my-epub.my-epub-is-dusk) .modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(46, 86, 158, 0.92) 0%, rgba(28, 56, 114, 0.96) 100%);
+  --epub-th-bar-rim: rgba(190, 218, 255, 0.26);
+  --epub-th-bar-border: rgba(145, 185, 255, 0.2);
+  --epub-th-bar-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --epub-th-bar-fg: #e8f0fa;
+  --epub-th-bar-muted: rgba(224, 234, 248, 0.82);
+  --epub-th-bar-hover: rgba(255, 255, 255, 0.14);
+  --epub-th-bar-chip: rgba(255, 255, 255, 0.12);
+  --epub-th-bar-track: rgba(255, 255, 255, 0.2);
+  --epub-th-progress: linear-gradient(90deg, #48b864 0%, #2f8c49 100%);
+  --epub-th-cta-bg: linear-gradient(180deg, #44b05e 0%, #2f8c49 55%, #237039 100%);
+  --epub-th-cta-hover: linear-gradient(180deg, #4fc06a 0%, #379c53 55%, #298042 100%);
+  --epub-th-cta-fg: #ffffff;
+  --epub-th-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 4px 14px -4px rgba(35, 112, 57, 0.72);
+  --epub-th-stripe: linear-gradient(90deg, #2d62c4 0%, #4b87e8 48%, #3da658 100%);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(31, 38, 50, 0.97) 0%, rgba(24, 30, 40, 0.96) 100%);
+  --epub-th-card-fg: #e0e8f4;
+  --epub-th-card-muted: #98a6ba;
+  --epub-th-card-accent: #73aeff;
+  --epub-th-card-border: rgba(160, 194, 240, 0.18);
+  --epub-th-card-chip: rgba(38, 47, 62, 0.94);
+  --epub-th-card-hover: rgba(115, 174, 255, 0.14);
+  --epub-th-modal-scheme: dark;
+  --epub-th-modal-bg: #182742;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 30% 10% at 22% 14%, rgba(136, 184, 255, 0.18) 0%, rgba(136, 184, 255, 0) 72%),
+    radial-gradient(ellipse 135% 44% at 36% 100%, #174021 0%, #225c30 55%, #307a40 98%, rgba(48, 122, 64, 0) 100%),
+    linear-gradient(180deg, #111d36 0%, #1b3668 42%, #244782 70%, #1c2026 100%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(28, 35, 46, 0.92) 0%, rgba(24, 30, 40, 0.9) 100%);
+  --epub-th-item-bg: rgba(34, 42, 56, 0.9);
+  --epub-th-input-bg: #18202c;
+  --epub-th-input-border: rgba(160, 194, 240, 0.22);
+  --epub-th-focus: #66a3ff;
+}
+
+/* 5. Night theme («Ночь») — low-glare OLED midnight sky & forest harmony */
+.view-content.my-epub.my-epub-is-night,
+.my-epub.my-epub-is-night,
+body:has(.my-epub.my-epub-is-night) .modal:has(.my-epub-modal),
+body:has(.my-epub.my-epub-is-night) .modal:has(.my-epub-nav-tabs) {
+  --epub-th-bar-bg: linear-gradient(180deg, rgba(24, 48, 96, 0.94) 0%, rgba(14, 28, 60, 0.97) 100%);
+  --epub-th-bar-rim: rgba(155, 192, 255, 0.2);
+  --epub-th-bar-border: rgba(120, 162, 235, 0.16);
+  --epub-th-bar-shadow: 0 12px 32px rgba(0, 0, 0, 0.68);
+  --epub-th-bar-fg: #d6e2f5;
+  --epub-th-bar-muted: rgba(196, 210, 232, 0.78);
+  --epub-th-bar-hover: rgba(255, 255, 255, 0.11);
+  --epub-th-bar-chip: rgba(255, 255, 255, 0.1);
+  --epub-th-bar-track: rgba(255, 255, 255, 0.16);
+  --epub-th-progress: linear-gradient(90deg, #349c52 0%, #23753b 100%);
+  --epub-th-cta-bg: linear-gradient(180deg, #32964e 0%, #23753b 55%, #1a5c2e 100%);
+  --epub-th-cta-hover: linear-gradient(180deg, #3aa859 0%, #2a8745 55%, #206d37 100%);
+  --epub-th-cta-fg: #eef6f0;
+  --epub-th-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px -4px rgba(26, 92, 46, 0.68);
+  --epub-th-stripe: linear-gradient(90deg, #1d4494 0%, #3468c8 48%, #2a8244 100%);
+  --epub-th-card-bg: linear-gradient(180deg, rgba(18, 22, 31, 0.98) 0%, rgba(13, 16, 23, 0.98) 100%);
+  --epub-th-card-fg: #d4dceb;
+  --epub-th-card-muted: #8490a4;
+  --epub-th-card-accent: #689ef0;
+  --epub-th-card-border: rgba(130, 168, 228, 0.16);
+  --epub-th-card-chip: rgba(24, 30, 42, 0.95);
+  --epub-th-card-hover: rgba(104, 158, 240, 0.13);
+  --epub-th-modal-scheme: dark;
+  --epub-th-modal-bg: #0a1224;
+  --epub-th-modal-img:
+    radial-gradient(ellipse 30% 10% at 24% 12%, rgba(92, 146, 235, 0.12) 0%, rgba(92, 146, 235, 0) 72%),
+    radial-gradient(ellipse 135% 42% at 36% 100%, #0d2b15 0%, #144220 55%, #1d5c2d 98%, rgba(29, 92, 45, 0) 100%),
+    linear-gradient(180deg, #070d1c 0%, #0e2046 42%, #132a57 68%, #0e0f12 100%);
+  --epub-th-section-bg: linear-gradient(180deg, rgba(18, 22, 31, 0.93) 0%, rgba(14, 17, 24, 0.92) 100%);
+  --epub-th-item-bg: rgba(22, 27, 38, 0.92);
+  --epub-th-input-bg: #10141e;
+  --epub-th-input-border: rgba(130, 168, 228, 0.2);
+  --epub-th-focus: #5a92e8;
+}
+
+/* 6. Floating reader bars, back pill & text-selection popover */
+.my-epub .my-epub-bar,
+.my-epub .my-epub-fs-bar,
+.my-epub .my-epub-back-pill,
+.my-epub .my-epub-sel-popover {
+  border-radius: 18px !important;
+  background: var(--epub-th-bar-bg) !important;
+  background-color: transparent !important;
+  color: var(--epub-th-bar-fg) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 var(--epub-th-bar-rim),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.22),
+    0 0 0 1px var(--epub-th-bar-border),
+    var(--epub-th-bar-shadow) !important;
+}
+
+.my-epub .my-epub-back-pill {
+  border-radius: 999px !important;
+}
+
+.my-epub button.my-epub-btn,
+.my-epub button.my-epub-fs-btn,
+.my-epub button.my-epub-back-pill-btn {
+  color: var(--epub-th-bar-fg) !important;
+  border-radius: 999px !important;
+}
+
+.my-epub button.my-epub-info,
+.my-epub button.my-epub-fs-info,
+.my-epub button.my-epub-back-pill-close {
+  color: var(--epub-th-bar-muted) !important;
+  border-radius: 12px !important;
+}
+
+.my-epub button.my-epub-btn:hover,
+.my-epub button.my-epub-btn:active,
+.my-epub button.my-epub-fs-btn:hover,
+.my-epub button.my-epub-fs-btn:active,
+.my-epub button.my-epub-info:hover,
+.my-epub button.my-epub-info:active,
+.my-epub button.my-epub-fs-info:hover,
+.my-epub button.my-epub-fs-info:active,
+.my-epub button.my-epub-back-pill-close:hover,
+.my-epub button.my-epub-back-pill-close:active {
+  background: var(--epub-th-bar-hover) !important;
+  background-color: var(--epub-th-bar-hover) !important;
+  color: var(--epub-th-bar-fg) !important;
+}
+
+.my-epub button.my-epub-bookmark-btn.is-active,
+.my-epub button.my-epub-word-btn.is-ready {
+  background: var(--epub-th-cta-bg) !important;
+  background-color: transparent !important;
+  color: var(--epub-th-cta-fg) !important;
+  box-shadow: var(--epub-th-cta-shadow) !important;
+}
+
+.my-epub .my-epub-progress-track {
+  background: var(--epub-th-bar-track) !important;
+}
+
+.my-epub .my-epub-progress-fill,
+.my-epub .my-epub-ambient-progress-fill {
+  background: var(--epub-th-progress) !important;
+}
+
+.my-epub button.my-epub-sel-btn {
+  border-radius: 999px !important;
+  background: var(--epub-th-bar-chip) !important;
+  background-color: var(--epub-th-bar-chip) !important;
+  color: var(--epub-th-bar-fg) !important;
+  box-shadow: inset 0 1px 0 var(--epub-th-bar-rim) !important;
+}
+
+.my-epub button.my-epub-sel-btn:hover,
+.my-epub button.my-epub-sel-btn:active {
+  background: rgba(255, 255, 255, 0.26) !important;
+  background-color: rgba(255, 255, 255, 0.26) !important;
+  color: var(--epub-th-bar-fg) !important;
+}
+
+.my-epub button.my-epub-sel-btn.my-epub-sel-btn-accent,
+.my-epub button.my-epub-sel-btn.my-epub-sel-btn-accent:hover {
+  background: var(--epub-th-cta-bg) !important;
+  background-color: transparent !important;
+  color: var(--epub-th-cta-fg) !important;
+  box-shadow: var(--epub-th-cta-shadow) !important;
+}
+
+/* 7. Highlight / quote popup card & error box */
+.my-epub .my-epub-hl-card,
+.my-epub .my-epub-error {
+  border-radius: 18px !important;
+  background:
+    var(--epub-th-stripe) top left / 100% 3.5px no-repeat,
+    var(--epub-th-card-bg) !important;
+  background-color: transparent !important;
+  color: var(--epub-th-card-fg) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 0 0 1px var(--epub-th-card-border),
+    0 18px 40px -14px rgba(0, 0, 0, 0.38) !important;
+}
+
+.my-epub .my-epub-hl-card-title {
+  color: var(--epub-th-card-fg) !important;
+}
+
+.my-epub .my-epub-hl-card-body {
+  color: var(--epub-th-card-accent) !important;
+}
+
+.my-epub .my-epub-hl-card-example,
+.my-epub .my-epub-hl-card .my-epub-quick-title-icon,
+.my-epub button.my-epub-hl-card-close,
+.my-epub .my-epub-error-details {
+  color: var(--epub-th-card-muted) !important;
+}
+
+.my-epub button.my-epub-hl-card-close:hover {
+  background: var(--epub-th-card-hover) !important;
+  color: var(--epub-th-card-fg) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn {
+  border-radius: 999px !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn:not(.mod-cta) {
+  background: var(--epub-th-card-chip) !important;
+  background-color: var(--epub-th-card-chip) !important;
+  color: var(--epub-th-card-fg) !important;
+  box-shadow: 0 0 0 1px var(--epub-th-card-border) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn:not(.mod-cta):hover {
+  background: var(--epub-th-card-hover) !important;
+  background-color: var(--epub-th-card-hover) !important;
+}
+
+.my-epub .my-epub-hl-card button.my-epub-hl-card-btn.mod-cta {
+  background: var(--epub-th-cta-bg) !important;
+  background-color: transparent !important;
+  color: var(--epub-th-cta-fg) !important;
+  box-shadow: var(--epub-th-cta-shadow) !important;
+}
+
+/* 8. Theme-adaptive Reader Modals (Appearance, TOC, Bookmarks, Highlights, Translate, Word/Quote) */
+.modal:has(.my-epub-modal),
+.modal:has(.my-epub-nav-tabs) {
+  color-scheme: var(--epub-th-modal-scheme);
+  --background-primary: var(--epub-th-input-bg);
+  --background-secondary: var(--epub-th-item-bg);
+  --background-modifier-hover: var(--epub-th-card-hover);
+  --background-modifier-border: var(--epub-th-card-border);
+  --interactive-normal: var(--epub-th-item-bg);
+  --interactive-hover: var(--epub-th-card-hover);
+  --interactive-accent: var(--epub-th-focus);
+  --text-normal: var(--epub-th-card-fg);
+  --text-muted: var(--epub-th-card-muted);
+  --icon-color: var(--epub-th-card-muted);
+  --color-base-100: var(--epub-th-card-fg);
+  --text-accent: var(--epub-th-card-accent);
+  --color-accent-1: var(--epub-th-card-accent);
+  --text-on-accent: var(--epub-th-cta-fg);
+  background-color: var(--epub-th-modal-bg) !important;
+  background-image: var(--epub-th-modal-img) !important;
+  background-repeat: no-repeat !important;
+  background-size: 100% 100% !important;
+  border-radius: 20px !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.42),
+    0 0 0 1px rgba(255, 255, 255, 0.24),
+    0 24px 64px -16px rgba(6, 28, 84, 0.56) !important;
+}
+
+.modal:has(.my-epub-modal) > .modal-close-button,
+.modal:has(.my-epub-nav-tabs) > .modal-close-button {
+  background: var(--epub-th-bar-bg);
+  color: var(--epub-th-bar-fg);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 var(--epub-th-bar-rim), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.my-epub-modal h3 {
+  color: #ffffff;
+  text-shadow: 0 1px 6px rgba(0, 20, 60, 0.42);
+  font-weight: 700;
+}
+
+body:has(.my-epub.my-epub-is-sepia) .my-epub-modal h3 {
+  color: #fdf7ea;
+  text-shadow: 0 1px 6px rgba(59, 36, 16, 0.45);
+}
+
+.my-epub-modal-sub {
+  color: rgba(255, 255, 255, 0.86);
+  text-shadow: 0 1px 4px rgba(0, 20, 60, 0.35);
+}
+
+.my-epub-nav-tabs {
+  border-radius: 999px;
+  background: var(--epub-th-bar-bg);
+  box-shadow:
+    inset 0 1px 0 var(--epub-th-bar-rim),
+    0 0 0 1px var(--epub-th-bar-border),
+    0 8px 20px -10px rgba(0, 24, 80, 0.45);
+}
+
+.my-epub-modal button.my-epub-nav-tab:not(.is-active) {
+  color: var(--epub-th-bar-muted) !important;
+  border-radius: 999px !important;
+}
+
+.my-epub-modal button.my-epub-nav-tab:not(.is-active):hover {
+  background: var(--epub-th-bar-hover) !important;
+  color: var(--epub-th-bar-fg) !important;
+}
+
+.my-epub-modal button.my-epub-nav-tab.is-active {
+  border-radius: 999px !important;
+  background: var(--epub-th-cta-bg) !important;
+  color: var(--epub-th-cta-fg) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--epub-th-cta-shadow) !important;
+}
+
+.my-epub-modal-section,
+.my-epub-appear-section,
+.my-epub-toc-list {
+  border-radius: 18px;
+  background: var(--epub-th-section-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(22px) saturate(165%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    0 0 0 1px var(--epub-th-card-border),
+    0 12px 28px -14px rgba(0, 28, 86, 0.34);
+  color: var(--epub-th-card-fg);
+}
+
+.my-epub-toc-list {
+  padding: 8px;
+}
+
+.my-epub-bm-item,
+.my-epub-variants-box,
+.my-epub-conflict-box {
+  border-radius: 14px;
+  background: var(--epub-th-item-bg);
+  box-shadow: 0 0 0 1px var(--epub-th-card-border);
+  color: var(--epub-th-card-fg);
+}
+
+.my-epub-modal-btn,
+.my-epub-appear-chip,
+.my-epub-appear-action-btn,
+.my-epub-variant-chip {
+  border-radius: 999px;
+  background: var(--epub-th-item-bg);
+  color: var(--epub-th-card-fg);
+  box-shadow: 0 0 0 1px var(--epub-th-card-border);
+}
+
+.my-epub-appear-action-btn {
+  border-radius: 12px;
+}
+
+.my-epub-modal-btn:hover,
+.my-epub-appear-chip:hover,
+.my-epub-appear-action-btn:hover,
+.my-epub-variant-chip:hover {
+  background: var(--epub-th-card-hover);
+  color: var(--epub-th-card-fg);
+}
+
+.my-epub-modal-btn.mod-cta,
+.my-epub-appear-chip.is-active,
+.my-epub-appear-action-btn.is-active,
+.my-epub-variant-chip.is-selected {
+  background: var(--epub-th-cta-bg) !important;
+  color: var(--epub-th-cta-fg) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--epub-th-cta-shadow) !important;
+}
+
+.my-epub-modal-btn.mod-cta:hover {
+  background: var(--epub-th-cta-hover) !important;
+  filter: none;
+}
+
+.my-epub-modal input[type="text"],
+.my-epub-modal input[type="search"],
+.my-epub-modal input[type="number"],
+.my-epub-modal textarea,
+.my-epub-modal select {
+  border-radius: 10px !important;
+  background: var(--epub-th-input-bg) !important;
+  color: var(--epub-th-card-fg) !important;
+  box-shadow: 0 0 0 1px var(--epub-th-input-border) !important;
+}
+
+.my-epub-modal input[type="text"]:focus,
+.my-epub-modal input[type="search"]:focus,
+.my-epub-modal input[type="number"]:focus,
+.my-epub-modal textarea:focus,
+.my-epub-modal select:focus {
+  box-shadow: 0 0 0 2px var(--epub-th-focus) !important;
+}
+
+.my-epub-toc-item {
+  border-radius: 10px;
+  color: var(--epub-th-card-fg);
+}
+
+.my-epub-toc-item.is-current {
+  background: var(--epub-th-card-hover) !important;
+  color: var(--epub-th-card-accent) !important;
+}
+
+.my-epub-nav-group-title,
+.my-epub-appear-label {
+  color: var(--epub-th-card-muted);
+}
